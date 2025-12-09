@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>登录 - AI 图像生成平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        body { 
+            background: linear-gradient(135deg, #0b0f19 0%, #1a1f35 50%, #0b0f19 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(55, 65, 81, 0.5);
+        }
+        .input-field {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(75, 85, 99, 0.5);
+            transition: all 0.3s;
+        }
+        .input-field:focus {
+            background: rgba(31, 41, 55, 0.8);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -10px rgba(59, 130, 246, 0.5);
+        }
+        .tab-active {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600/20 border border-blue-500/30 mb-4">
+                <span class="material-symbols-rounded text-4xl text-blue-400">all_inclusive</span>
+            </div>
+            <h1 class="text-2xl font-bold text-white">AI 图像生成平台</h1>
+            <p class="text-gray-400 text-sm mt-2">数据库课程期末作业演示</p>
+        </div>
+
+        <!-- Card -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-700">
+                <button id="loginTab" onclick="switchTab('login')" 
+                    class="flex-1 py-4 text-sm font-medium border-b-2 transition-all tab-active">
+                    登录
+                </button>
+                <button id="registerTab" onclick="switchTab('register')" 
+                    class="flex-1 py-4 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-200 transition-all">
+                    注册
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="p-6 space-y-5" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">邮箱 / 用户名</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                            <span class="material-symbols-rounded text-xl">person</span>
+                        </span>
+                        <input type="text" id="loginEmail" required
+                            class="input-field w-full rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-500 outline-none"
+                            placeholder="请输入邮箱或用户名">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">密码</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                            <span class="material-symbols-rounded text-xl">lock</span>
+                        </span>
+                        <input type="password" id="loginPassword" required
+                            class="input-field w-full rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-500 outline-none"
+                            placeholder="请输入密码">
+                    </div>
+                </div>
+                <div id="loginError" class="hidden text-red-400 text-sm bg-red-900/20 border border-red-800/50 rounded-lg px-4 py-2"></div>
+                <button type="submit" id="loginBtn"
+                    class="btn-primary w-full py-3 rounded-lg text-white font-medium flex items-center justify-center gap-2">
+                    <span class="material-symbols-rounded">login</span>
+                    登录
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="p-6 space-y-5 hidden" onsubmit="handleRegister(event)">
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">用户名</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                            <span class="material-symbols-rounded text-xl">badge</span>
+                        </span>
+                        <input type="text" id="regUsername" required minlength="2" maxlength="50"
+                            class="input-field w-full rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-500 outline-none"
+                            placeholder="2-50个字符">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">邮箱</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                            <span class="material-symbols-rounded text-xl">email</span>
+                        </span>
+                        <input type="email" id="regEmail" required
+                            class="input-field w-full rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-500 outline-none"
+                            placeholder="example@email.com">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">密码</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                            <span class="material-symbols-rounded text-xl">lock</span>
+                        </span>
+                        <input type="password" id="regPassword" required minlength="6"
+                            class="input-field w-full rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-500 outline-none"
+                            placeholder="至少6个字符">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">确认密码</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                            <span class="material-symbols-rounded text-xl">lock_reset</span>
+                        </span>
+                        <input type="password" id="regPasswordConfirm" required
+                            class="input-field w-full rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-500 outline-none"
+                            placeholder="再次输入密码">
+                    </div>
+                </div>
+                <div id="registerError" class="hidden text-red-400 text-sm bg-red-900/20 border border-red-800/50 rounded-lg px-4 py-2"></div>
+                <div id="registerSuccess" class="hidden text-green-400 text-sm bg-green-900/20 border border-green-800/50 rounded-lg px-4 py-2"></div>
+                <button type="submit" id="registerBtn"
+                    class="btn-primary w-full py-3 rounded-lg text-white font-medium flex items-center justify-center gap-2">
+                    <span class="material-symbols-rounded">person_add</span>
+                    注册
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 检查是否已登录
+        const token = localStorage.getItem('auth_token');
+        if (token) {
+            // 验证 token 是否有效
+            fetch('/api/auth/me', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => {
+                if (res.ok) {
+                    window.location.href = '/image_gen.html';
+                } else {
+                    localStorage.removeItem('auth_token');
+                    localStorage.removeItem('user_info');
+                }
+            })
+            .catch(() => {});
+        }
+
+        function switchTab(tab) {
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('tab-active');
+                registerTab.classList.remove('tab-active');
+                registerTab.classList.add('text-gray-400', 'border-transparent');
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                registerTab.classList.add('tab-active');
+                loginTab.classList.remove('tab-active');
+                loginTab.classList.add('text-gray-400', 'border-transparent');
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+            
+            // 清除错误提示
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('registerError').classList.add('hidden');
+            document.getElementById('registerSuccess').classList.add('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const errorDiv = document.getElementById('loginError');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-rounded animate-spin">progress_activity</span> 登录中...';
+            errorDiv.classList.add('hidden');
+            
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (!res.ok) {
+                    throw new Error(data.error || '登录失败');
+                }
+                
+                // 保存 token 和用户信息
+                localStorage.setItem('auth_token', data.accessToken);
+                localStorage.setItem('user_info', JSON.stringify(data.user));
+                
+                // 跳转到主页
+                window.location.href = '/image_gen.html';
+                
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-rounded">login</span> 登录';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const errorDiv = document.getElementById('registerError');
+            const successDiv = document.getElementById('registerSuccess');
+            
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            
+            if (password !== passwordConfirm) {
+                errorDiv.textContent = '两次输入的密码不一致';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-rounded animate-spin">progress_activity</span> 注册中...';
+            errorDiv.classList.add('hidden');
+            successDiv.classList.add('hidden');
+            
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('regUsername').value,
+                        email: document.getElementById('regEmail').value,
+                        password: password
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (!res.ok) {
+                    throw new Error(data.error || '注册失败');
+                }
+                
+                // 保存 token 和用户信息
+                localStorage.setItem('auth_token', data.accessToken);
+                localStorage.setItem('user_info', JSON.stringify(data.user));
+                
+                successDiv.textContent = '注册成功！正在跳转...';
+                successDiv.classList.remove('hidden');
+                
+                // 跳转到主页
+                setTimeout(() => {
+                    window.location.href = '/image_gen.html';
+                }, 1000);
+                
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-rounded">person_add</span> 注册';
+            }
+        }
+    </script>
+</body>
+</html>

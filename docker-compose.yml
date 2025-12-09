@@ -1,0 +1,75 @@
+# ==========================================
+# AI 图像生成平台 Docker Compose 配置
+# AI Image Generation Platform
+# ==========================================
+# 
+# 使用方法:
+#   构建并启动:    docker-compose up -d --build
+#   查看日志:      docker-compose logs -f
+#   停止服务:      docker-compose down
+#   停止并删除数据: docker-compose down -v
+#
+# ==========================================
+
+version: '3.8'
+
+services:
+  # 主应用服务
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: image-gen-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # 基础配置
+      - NODE_ENV=production
+      - PORT=3000
+      
+      # JWT 配置（生产环境请修改）
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}
+      
+      # 数据库配置
+      - DB_PATH=/app/data/database.sqlite
+      
+      # 上传配置
+      - UPLOAD_DIR=/app/uploads
+      
+      # CORS 配置
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      
+      # 注意：Vertex AI 认证已硬编码在应用中，无需配置环境变量
+    volumes:
+      # 持久化数据库
+      - app-data:/app/data
+      # 持久化上传文件
+      - app-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# 数据卷
+volumes:
+  app-data:
+    name: image-gen-data
+  app-uploads:
+    name: image-gen-uploads
+
+# 网络
+networks:
+  app-network:
+    name: image-gen-network
+    driver: bridge
